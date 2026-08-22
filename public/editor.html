@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Game Entry Generator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            color: #222;
+        }
+
+        header {
+            background: #111;
+            color: white;
+            padding: 18px 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, .06);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        .form {
+            display: grid;
+            gap: 18px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #222;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .option {
+            padding: 8px 13px;
+            border-radius: 20px;
+            background: #eee;
+            cursor: pointer;
+            font-size: 13px;
+            user-select: none;
+        }
+
+        .option:hover {
+            background: #ddd;
+        }
+
+        .option.active {
+            background: #111;
+            color: white;
+        }
+
+        .image-area {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .preview {
+            width: 180px;
+            height: 120px;
+            border-radius: 10px;
+            background: #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #888;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        button {
+            border: 0;
+            padding: 11px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        button:hover {
+            opacity: .85;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .green {
+            background: #16a34a;
+            color: white;
+        }
+
+        .secondary {
+            background: #ddd;
+            color: #222;
+        }
+
+        .output {
+            margin-top: 25px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 230px;
+            resize: vertical;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .find-button {
+            white-space: nowrap;
+        }
+
+        .status {
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .status.success {
+            color: #16a34a;
+        }
+
+        .status.error {
+            color: #dc2626;
+        }
+
+        @media(max-width: 650px) {
+
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .image-area {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .preview {
+                width: 100%;
+                height: 180px;
+            }
+
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <header>
+        <h1>🎮 Game Entry Generator</h1>
+    </header>
+
+
+    <main>
+
+        <div class="card">
+
+            <h2>New Game</h2>
+
+            <div class="form">
+
+
+                <!-- ID + RELEASE DATE -->
+
+                <div class="row">
+
+                    <div class="field">
+
+                        <label>ID</label>
+
+                        <div style="display:flex; gap:8px;">
+
+                            <input id="gameId" type="number" placeholder="25">
+
+                            <button type="button" class="secondary find-button" onclick="findThumbnail()">
+                                Find
+                            </button>
+
+                        </div>
+
+                        <div id="imageStatus" class="status"></div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label>Release Date</label>
+
+                        <input id="releaseDate" type="date">
+
+                    </div>
+
+                </div>
+
+
+                <!-- TITLE -->
+
+                <div class="field">
+
+                    <label>Title</label>
+
+                    <input id="title" type="text" placeholder="My New Game">
+
+                </div>
+
+
+                <!-- THUMBNAIL -->
+
+                <div class="field">
+
+                    <label>Thumbnail</label>
+
+                    <div class="image-area">
+
+                        <div class="preview" id="preview">
+
+                            No Image
+
+                        </div>
+
+
+                        <div class="image-controls">
+
+                            <input id="imageInput" type="file" accept="image/*">
+
+                            <input id="thumbnail" type="text" placeholder="thumbnails/25.png">
+
+                            <small>
+                                Or enter the thumbnail path manually.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TAGS -->
+
+                <div class="field">
+
+                    <label>Tags</label>
+
+                    <div class="options" id="tags"></div>
+
+                </div>
+
+
+                <!-- PLATFORM -->
+
+                <div class="field">
+
+                    <label>Platform</label>
+
+                    <div class="options" id="platforms"></div>
+
+                </div>
+
+
+                <!-- VIDEO -->
+
+                <div class="field">
+
+                    <label>Video URL</label>
+
+                    <input id="videoUrl" type="text" placeholder="https://youtu.be/...">
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="actions">
+
+                    <button class="primary" onclick="generate()">
+                        Generate JS
+                    </button>
+
+                    <button class="secondary" onclick="clearForm()">
+                        Clear
+                    </button>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- OUTPUT -->
+
+            <div class="output">
+
+                <h2>Generated Entry</h2>
+
+                <textarea id="output" readonly placeholder="Your game entry will appear here..."></textarea>
+
+
+                <div class="actions">
+
+                    <button class="green" onclick="copyOutput()">
+                        Copy JS
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <script>
+
+
+        // -----------------------------------------
+        // OPTIONS
+        // -----------------------------------------
+
+        const genres = [
+            'Platformer',
+            'Fun',
+            'Horror',
+            'Shooter',
+            'Puzzle',
+            'Racing',
+            'Word',
+            'Survival',
+            'Relaxing'
+        ];
+
+
+        const platforms = [
+            'PC',
+            'Mobile',
+            'Web'
+        ];
+
+
+        // -----------------------------------------
+        // CREATE OPTION BUTTONS
+        // -----------------------------------------
+
+        function createOptions(containerId, options) {
+
+            const container =
+                document.getElementById(containerId);
+
+            options.forEach(option => {
+
+                const button =
+                    document.createElement("div");
+
+                button.className = "option";
+
+                button.textContent = option;
+
+                button.dataset.value = option;
+
+                button.onclick = () => {
+
+                    button.classList.toggle("active");
+
+                };
+
+                container.appendChild(button);
+
+            });
+
+        }
+
+
+        createOptions("tags", genres);
+
+        createOptions("platforms", platforms);
+
+
+        // -----------------------------------------
+        // DEFAULT DATE
+        // -----------------------------------------
+
+        document.getElementById("releaseDate").value =
+            new Date().toISOString().split("T")[0];
+
+
+        // -----------------------------------------
+        // FIND THUMBNAIL
+        // -----------------------------------------
+
+        function findThumbnail() {
+
+            const id =
+                document.getElementById("gameId").value;
+
+            const preview =
+                document.getElementById("preview");
+
+            const status =
+                document.getElementById("imageStatus");
+
+
+            if (!id) {
+
+                status.textContent =
+                    "Enter an ID first.";
+
+                status.className =
+                    "status error";
+
+                preview.innerHTML =
+                    "No Image";
+
+                return;
+
+            }
+
+
+            const path =
+                `thumbnails/${id}.png`;
+
+
+            /*
+             * Put the expected path
+             * into the thumbnail field.
+             */
+
+            document.getElementById("thumbnail").value =
+                path;
+
+
+            /*
+             * Try loading the image.
+             */
+
+            const img = new Image();
+
+
+            img.onload = function () {
+
+                preview.innerHTML = "";
+
+                img.style.width = "100%";
+                img.style.height = "100%";
+                img.style.objectFit = "cover";
+
+                preview.appendChild(img);
+
+
+                status.textContent =
+                    `✓ Image found: ${path}`;
+
+                status.className =
+                    "status success";
+
+            };
+
+
+            img.onerror = function () {
+
+                preview.innerHTML = `
+            <div>
+                ❌ Image not found
+                <br><br>
+                ${path}
+            </div>
+        `;
+
+
+                status.textContent =
+                    `Image not found: ${path}`;
+
+                status.className =
+                    "status error";
+
+            };
+
+
+            img.src = path;
+
+        }
+
+
+        // -----------------------------------------
+        // IMAGE FILE PREVIEW
+        // -----------------------------------------
+
+        document
+            .getElementById("imageInput")
+            .addEventListener("change", function () {
+
+                const file = this.files[0];
+
+                if (!file) return;
+
+
+                const reader =
+                    new FileReader();
+
+
+                reader.onload = function (e) {
+
+                    document.getElementById("preview").innerHTML = `
+                <img src="${e.target.result}">
+            `;
+
+                    document.getElementById("imageStatus").textContent =
+                        "✓ Image selected";
+
+                    document.getElementById("imageStatus").className =
+                        "status success";
+
+                };
+
+
+                reader.readAsDataURL(file);
+
+            });
+
+
+        // -----------------------------------------
+        // GENERATE JS
+        // -----------------------------------------
+
+        function generate() {
+
+            const id =
+                document.getElementById("gameId").value;
+
+            const releaseDate =
+                document.getElementById("releaseDate").value;
+
+            const title =
+                document.getElementById("title").value;
+
+            const thumbnail =
+                document.getElementById("thumbnail").value;
+
+            const videoUrl =
+                document.getElementById("videoUrl").value;
+
+
+            const tags =
+                [...document.querySelectorAll("#tags .active")]
+                    .map(el => el.dataset.value);
+
+
+            const selectedPlatforms =
+                [...document.querySelectorAll("#platforms .active")]
+                    .map(el => el.dataset.value);
+
+
+            if (!id) {
+
+                alert("Please enter an ID.");
+
+                return;
+
+            }
+
+
+            if (!title) {
+
+                alert("Please enter a title.");
+
+                return;
+
+            }
+
+
+            const output = `{
+  id: ${id},
+  releaseDate: "${escapeDouble(releaseDate)}",
+  title: "${escapeDouble(title)}",
+  thumbnail: '${escapeSingle(thumbnail)}',
+  tags: ${formatArray(tags)},
+  platform: ${formatArray(selectedPlatforms)},
+  videoUrl: '${escapeSingle(videoUrl)}',
+},`;
+
+
+            document.getElementById("output").value =
+                output;
+
+        }
+
+
+        // -----------------------------------------
+        // ARRAY FORMAT
+        // -----------------------------------------
+
+        function formatArray(array) {
+
+            return `[${array
+                .map(item => `'${escapeSingle(item)}'`)
+                .join(", ")}]`;
+
+        }
+
+
+        // -----------------------------------------
+        // ESCAPING
+        // -----------------------------------------
+
+        function escapeSingle(value) {
+
+            return String(value)
+                .replace(/\\/g, "\\\\")
+                .replace(/'/g, "\\'");
+
+        }
+
+
+        function escapeDouble(value) {
+
+            return String(value)
+                .replace(/\\/g, "\\\\")
+                .replace(/"/g, '\\"');
+
+        }
+
+
+        // -----------------------------------------
+        // COPY
+        // -----------------------------------------
+
+        async function copyOutput() {
+
+            const output =
+                document.getElementById("output").value;
+
+
+            if (!output) {
+
+                alert("Generate the JS first.");
+
+                return;
+
+            }
+
+
+            await navigator.clipboard.writeText(output);
+
+
+            alert("Copied! ✓");
+
+        }
+
+
+        // -----------------------------------------
+        // CLEAR
+        // -----------------------------------------
+
+        function clearForm() {
+
+            document.getElementById("gameId").value = "";
+
+            document.getElementById("title").value = "";
+
+            document.getElementById("thumbnail").value = "";
+
+            document.getElementById("videoUrl").value = "";
+
+            document.getElementById("output").value = "";
+
+
+            document.getElementById("releaseDate").value =
+                new Date().toISOString().split("T")[0];
+
+
+            document
+                .querySelectorAll(".option.active")
+                .forEach(el => {
+
+                    el.classList.remove("active");
+
+                });
+
+
+            document.getElementById("preview").innerHTML =
+                "No Image";
+
+
+            document.getElementById("imageStatus").textContent =
+                "";
+
+
+            document.getElementById("imageInput").value =
+                "";
+
+        }
+
+    </script>
+
+</body>
+
+</html>
