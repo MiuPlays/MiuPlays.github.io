@@ -9,6 +9,10 @@ on:
   push:
     branches: ["main"]
 
+  # Rebuilds once a day so new YouTube videos and channel stats show up without a push
+  schedule:
+    - cron: "0 3 * * *"
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
