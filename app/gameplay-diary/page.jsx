@@ -1,96 +1,42 @@
-'use client';
-
-import { useState, useMemo } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faYoutube } from '@fortawesome/free-brands-svg-icons';
 import GameCard from '@/components/GameCard/GameCard';
-import { games, platforms, genres } from '@/lib/data';
+import PageHeader from '@/components/PageHeader/PageHeader';
+import { CHANNEL_URL, getPlaylists } from '@/lib/youtube';
 import styles from './page.module.css';
 
-export default function GameplayDiaryPage() {
-  const [genre, setGenre] = useState('All');
-  const [platform, setPlatform] = useState('All');
-  const [sortBy, setSortBy] = useState('Newest');
+export const metadata = {
+  title: 'Gameplay Diary',
+  description: 'Indie game gameplay videos from Miu Plays – every game played, with honest takes and no fluff.',
+  alternates: { canonical: '/gameplay-diary' },
+};
 
-  const filtered = useMemo(() => {
-    return [...games]
-      .filter(g => {
-        const matchGenre = genre === 'All' || g.tags.includes(genre);
-        const matchPlatform =
-          platform === 'All' || g.platform.includes(platform);
-
-        return matchGenre && matchPlatform;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'Newest') {
-          return b.releaseDate.localeCompare(a.releaseDate);
-        }
-
-        return a.releaseDate.localeCompare(b.releaseDate);
-      });
-  }, [genre, platform, sortBy]);
+export default async function GameplayDiaryPage() {
+  // The "Indie Games Worldwide" playlist, fetched from YouTube at build time (newest first).
+  const playlists = await getPlaylists();
+  const indie = playlists.find((p) => /indie games worldwide/i.test(p.title));
+  const videos = indie?.videos ?? [];
+  const more = indie?.url ?? `${CHANNEL_URL}/videos`;
 
   return (
-    <div className={styles.page}>
-      <div className={styles.pageHeader}>
-        <span className={styles.eyebrow}>// all games</span>
-        <h1>Gameplay Diary</h1>
-        <p>Every game I've played, captured, or looked at. Honest takes, no fluff.</p>
-      </div>
+    <div className="page">
+      <div className="container">
+        <PageHeader eyebrow="All games" title="Gameplay Diary">
+          Every game I&apos;ve played, captured, or looked at. Honest takes, no fluff.
+        </PageHeader>
 
-      <div className={styles.filters}>
-        <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Genre</label>
-          <select
-            className={styles.filterSelect}
-            value={genre}
-            onChange={e => setGenre(e.target.value)}
-          >
-            {genres.map(g => (
-              <option key={g}>{g}</option>
-            ))}
-          </select>
+        <div className={styles.grid}>
+          {videos.map((game, i) => (
+            <GameCard key={game.id} game={game} priority={i < 3} index={i} />
+          ))}
         </div>
 
-        <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Platform</label>
-          <select
-            className={styles.filterSelect}
-            value={platform}
-            onChange={e => setPlatform(e.target.value)}
-          >
-            {platforms.map(p => (
-              <option key={p}>{p}</option>
-            ))}
-          </select>
+        <div className={styles.more}>
+          <p>That&apos;s the latest. Watch the rest on YouTube.</p>
+          <a href={more} target="_blank" rel="noopener noreferrer" className="btn">
+            <FontAwesomeIcon icon={faYoutube} /> Watch all on YouTube
+          </a>
         </div>
-
-        <div className={styles.filterGroup}>
-          <label className={styles.filterLabel}>Sort By</label>
-          <select
-            className={styles.filterSelect}
-            value={sortBy}
-            onChange={e => setSortBy(e.target.value)}
-          >
-            <option>Newest</option>
-            <option>Oldest</option>
-          </select>
-        </div>
-      </div>
-
-      <p className={styles.count}>
-        {filtered.length} game{filtered.length !== 1 ? 's' : ''} found
-      </p>
-
-      <div className={styles.grid}>
-        {filtered.length > 0 ? (
-          filtered.map(game => (
-            <GameCard key={game.id} game={game} />
-          ))
-        ) : (
-          <div className={styles.empty}>
-            <span>🎮</span>
-            No games match those filters.
-          </div>
-        )}
       </div>
     </div>
   );

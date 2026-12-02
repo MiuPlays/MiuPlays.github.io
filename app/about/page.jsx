@@ -1,53 +1,52 @@
+import Image from 'next/image';
+import PageHeader from '@/components/PageHeader/PageHeader';
 import styles from './page.module.css';
 
 export const metadata = {
-  title: 'About – Miu Plays',
+  title: 'About',
+  description: 'About Miu Plays and Kasun Miu – a Sri Lankan YouTuber playing and sharing indie games honestly.',
+  alternates: { canonical: '/about' },
 };
+
+const principles = [
+  { title: 'Honest play', text: 'No scripts, no hype. I play through games the same way I would if no one was watching.' },
+  { title: 'Indie focus', text: "Big games have enough coverage. I'm here for the ones that need more eyes on them." },
+  { title: 'Developer support', text: 'Every video is a small signal boost for the people who made the game.' },
+];
 
 export default function AboutPage() {
   return (
-    <div className={styles.page}>
-      <span className={styles.eyebrow}>// who is this</span>
-      <h1>About</h1>
+    <div className="page">
+      <div className="container">
+        <PageHeader eyebrow="Who is this" title="About" />
 
-      <p className={styles.intro}>
-        I'm <em>Kasun Miuranga</em>. I play games I enjoy.
-      </p>
+        <div className={styles.intro}>
+          <Image src="/miuplays.png" alt="Miu, the creator of Miu Plays" width={160} height={160} className={styles.avatar} />
+          <div>
+            <p className={styles.big}>
+              I&apos;m <a href="https://kasunmiu.github.io/" target="_blank" rel="noopener noreferrer" className={`grad-text ${styles.name}`}>
+                Kasun Miu
+              </a>. I play games I enjoy.
+            </p>
+            <div className="btn-row" style={{ marginTop: 24 }}>
+              <a href="https://www.youtube.com/@MiuPlayGames" target="_blank" rel="noopener noreferrer" className="btn">
+                ▶ YouTube channel
+              </a>
+              <a href="mailto:kasunmiu@gmail.com" className="btn-ghost">
+                kasunmiu@gmail.com
+              </a>
+            </div>
+          </div>
+        </div>
 
-      {/* <div className={styles.body}>
-        <p>
-          I've always gravitated toward indie games — the kind made by small teams or solo developers who had something specific to express. There's a kind of honesty in those games that you don't always find in big productions.
-        </p>
-        <p>
-          Miu Plays started because I wanted a space to document what I was playing without any pressure to be someone I'm not. No screaming, no clickbait, no fake enthusiasm. Just gameplay and genuine reactions.
-        </p>
-        <p>
-          I also care about the people making these games. Most indie developers are pouring everything into their work and not getting nearly enough attention for it. Covering their games is one way I can help, even a little.
-        </p>
-      </div> */}
-
-      {/* <div className={styles.values}>
-        <div className={styles.value}>
-          <h3>Honest play</h3>
-          <p>No scripts, no hype. I play through games the same way I would if no one was watching.</p>
+        <div className={styles.grid}>
+          {principles.map((p) => (
+            <article key={p.title} className="panel">
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </article>
+          ))}
         </div>
-        <div className={styles.value}>
-          <h3>Indie focus</h3>
-          <p>Big games have enough coverage. I'm here for the ones that need more eyes on them.</p>
-        </div>
-        <div className={styles.value}>
-          <h3>Developer support</h3>
-          <p>Every feature I do includes real context about who made the game and why.</p>
-        </div>
-        <div className={styles.value}>
-          <h3>No noise</h3>
-          <p>I don't post constantly. I post when I have something worth sharing.</p>
-        </div>
-      </div> */}
-
-      <div className={styles.contact}>
-        <span>Get in touch</span>
-        <a href="mailto:kasunmiu@gmail.com">kasunmiu@gmail.com</a>
       </div>
     </div>
   );
