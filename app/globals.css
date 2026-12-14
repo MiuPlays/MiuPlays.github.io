@@ -183,7 +183,7 @@ img {
   transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
 }
 .btn {
-  background: var(--grad);
+  background: var(--grad) border-box;
   color: #1a0630;
   box-shadow: 0 10px 34px rgba(255, 46, 147, 0.35);
 }
